@@ -1,5 +1,5 @@
 [package]
-name = "picky"
+name = "picky-wasm"
 version = "0.0.0"
 authors = ["Benoît CORTIER <bcortier@proton.me>"]
 edition = "2024"
