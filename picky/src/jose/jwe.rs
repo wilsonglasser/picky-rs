@@ -1441,8 +1441,16 @@ mod tests {
         let jwe = Jwe::new(JweAlg::RsaPkcs1v15, JweEnc::Aes128Gcm, payload);
         let encoded = jwe.encode(&public_key).unwrap();
 
+        // rsa 0.10 decrypts PKCS#1 v1.5 with implicit rejection (the
+        // Marvin attack mitigation): a wrong key yields a synthetic random
+        // message instead of an error, so the failure surfaces when that
+        // message is used as the content key.
         let err = Jwe::decode(&encoded, &private_key).err().unwrap();
-        assert_eq!(err.to_string(), "RSA error: decryption error");
+        // Its length depends on the ciphertext, which is random per run.
+        assert!(
+            err.to_string().starts_with("invalid size for symmetric key: expected 16, got "),
+            "unexpected error: {err}"
+        );
     }
 
     #[test]
